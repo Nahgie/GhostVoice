@@ -1,0 +1,775 @@
+﻿<hc:BlurWindow x:Class="GhostVoice.MainWindow"
+               xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+               xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+               xmlns:hc="https://handyorg.github.io/handycontrol"
+               xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+               mc:Ignorable="d"
+               Title="GhostVoice"
+               Width="1220"
+               Height="760"
+               MinWidth="980"
+               MinHeight="660"
+               ShowNonClientArea="True"
+               ShowIcon="False"
+               ShowTitle="False"
+               NonClientAreaHeight="42"
+               NonClientAreaBackground="{DynamicResource PageBackgroundBrush}"
+               NonClientAreaForeground="{DynamicResource TextPrimaryBrush}"
+               WindowStartupLocation="CenterScreen"
+               Style="{StaticResource WindowBlur}">
+    <hc:BlurWindow.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Resources/MainWindowResources.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </hc:BlurWindow.Resources>
+
+    <hc:BlurWindow.NonClientAreaContent>
+        <Grid Height="42"
+              Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ContentPresenter}}">
+            <Button HorizontalAlignment="Left"
+                    VerticalAlignment="Center"
+                    Command="{Binding NavigateBackCommand}"
+                    ToolTip="뒤로가기"
+                    Visibility="{Binding TitleBarBackVisibility}"
+                    Style="{StaticResource TitleBarBackButtonStyle}"
+                    shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                    hc:IconElement.Geometry="{StaticResource IconChevronLeft}"/>
+
+            <StackPanel Margin="16,0,0,0"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal"
+                        Visibility="{Binding TitleBarBrandVisibility}">
+                <TextBlock VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextPrimaryBrush}"
+                           FontSize="13"
+                           FontWeight="SemiBold"
+                           Text="GhostVoice"/>
+            </StackPanel>
+
+            <TextBlock Margin="280,0,126,0"
+                       HorizontalAlignment="Right"
+                       VerticalAlignment="Center"
+                       Style="{StaticResource MetaTextStyle}"
+                       Text="{Binding StatusText}"/>
+
+            <StackPanel Margin="0,0,8,0"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal">
+                <Button Style="{StaticResource TitleBarIconButtonStyle}"
+                        Click="ThemeButton_Click"
+                        ToolTip="테마 전환"
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                        hc:IconElement.Geometry="{StaticResource IconTheme}"/>
+
+                <Button Style="{StaticResource TitleBarIconButtonStyle}"
+                        Click="DeveloperGitHubButton_Click"
+                        ToolTip="개발자 GitHub"
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                        hc:IconElement.Geometry="{StaticResource IconGithub}"/>
+
+                <Button Style="{StaticResource TitleBarIconButtonStyle}"
+                        Click="VersionButton_Click"
+                        ToolTip="앱 버전"
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                        hc:IconElement.Geometry="{StaticResource IconInfo}"/>
+            </StackPanel>
+        </Grid>
+    </hc:BlurWindow.NonClientAreaContent>
+
+    <Grid Background="{DynamicResource PageBackgroundBrush}">
+        <Grid Margin="30" Visibility="{Binding HomeVisibility}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" Margin="0,0,0,22">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock HorizontalAlignment="Center"
+                               Style="{StaticResource ScreenTitleStyle}"
+                               Text="프로필"
+                               TextAlignment="Center"/>
+                    <TextBlock Margin="1,6,0,0"
+                               HorizontalAlignment="Center"
+                               Style="{StaticResource MetaTextStyle}"
+                               Text="프로필을 열어 안내문을 작성하고 재생합니다"
+                               TextAlignment="Center"/>
+                </StackPanel>
+                <StackPanel HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal">
+                    <Button Command="{Binding NewProfileCommand}"
+                            ToolTip="프로필 추가"
+                            Visibility="{Binding ProfileListVisibility}"
+                            Style="{StaticResource ProfileEditButtonStyle}">
+                        <Path Data="{StaticResource IconPlus}" Style="{StaticResource IconPathStyle}"/>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <Border Grid.Row="1"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Stretch"
+                    Style="{StaticResource ProfileHomePanelStyle}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="16"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <DockPanel Grid.Row="0" LastChildFill="False">
+                        <StackPanel DockPanel.Dock="Left">
+                            <TextBlock Style="{StaticResource PanelTitleStyle}" Text="저장된 프로필"/>
+                            <TextBlock Margin="0,6,0,0"
+                                       Style="{StaticResource MetaTextStyle}"
+                                       Text="필요한 언어별 안내 프로필을 관리하세요"/>
+                        </StackPanel>
+                        <Border DockPanel.Dock="Right"
+                                Padding="10,5"
+                                VerticalAlignment="Top"
+                                Background="{DynamicResource SelectionBrush}"
+                                CornerRadius="8">
+                            <TextBlock Foreground="{DynamicResource TextMutedBrush}"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Text="{Binding Profiles.Count, StringFormat={}{0:N0}개}"/>
+                        </Border>
+                    </DockPanel>
+
+                    <Grid Grid.Row="2"
+                          Visibility="{Binding EmptyProfileVisibility}">
+                        <StackPanel Width="340"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center">
+                            <Border Style="{StaticResource EmptyStateIconBorderStyle}">
+                                <Path Width="30"
+                                      Height="30"
+                                      Data="{StaticResource IconPlus}"
+                                      Fill="Transparent"
+                                      Stretch="Uniform"
+                                      Stroke="{DynamicResource ButtonBackgroundBrush}"
+                                      StrokeEndLineCap="Round"
+                                      StrokeStartLineCap="Round"
+                                      StrokeThickness="2.6"/>
+                            </Border>
+
+                            <TextBlock Margin="0,18,0,0"
+                                       HorizontalAlignment="Center"
+                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                       FontSize="22"
+                                       FontWeight="SemiBold"
+                                       Text="아직 프로필이 없습니다"/>
+                            <TextBlock Margin="0,10,0,0"
+                                       Foreground="{DynamicResource TextMutedBrush}"
+                                       FontSize="13"
+                                       LineHeight="22"
+                                       Text="프로필을 추가하면 언어와 목소리를 정하고 안내문 순서를 만들 수 있습니다."
+                                       TextAlignment="Center"
+                                       TextWrapping="Wrap"/>
+
+                            <Button Margin="0,22,0,0"
+                                    HorizontalAlignment="Center"
+                                    Command="{Binding NewProfileCommand}"
+                                    Style="{StaticResource ActionButtonStyle}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Margin="0,0,8,0"
+                                          Data="{StaticResource IconPlus}"
+                                          Style="{StaticResource IconPathStyle}"/>
+                                    <TextBlock VerticalAlignment="Center" Text="프로필 추가"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <ScrollViewer Grid.Row="2"
+                                  VerticalScrollBarVisibility="Auto"
+                                  Visibility="{Binding ProfileListVisibility}">
+                        <ItemsControl ItemsSource="{Binding Profiles}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource ProfileListItemBorderStyle}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="52"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <Border Grid.Column="0"
+                                                    Width="40"
+                                                    Height="40"
+                                                    HorizontalAlignment="Left"
+                                                    VerticalAlignment="Center"
+                                                    Background="{DynamicResource SelectionBrush}"
+                                                    CornerRadius="12">
+                                                <Path Width="18"
+                                                      Height="18"
+                                                      Data="{StaticResource IconVolume}"
+                                                      Stretch="Uniform"
+                                                      Stroke="{DynamicResource ButtonBackgroundBrush}"
+                                                      StrokeThickness="2"/>
+                                            </Border>
+
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Foreground="{DynamicResource TextPrimaryBrush}"
+                                                           FontSize="18"
+                                                           FontWeight="SemiBold"
+                                                           Text="{Binding Name}"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                                <StackPanel Margin="0,8,0,0"
+                                                            Orientation="Horizontal">
+                                                    <TextBlock Style="{StaticResource MetaTextStyle}" Text="{Binding LanguageName}"/>
+                                                    <TextBlock Margin="10,0" Style="{StaticResource MetaTextStyle}" Text="/"/>
+                                                    <TextBlock Style="{StaticResource MetaTextStyle}" Text="{Binding VoiceName}"/>
+                                                    <TextBlock Margin="10,0" Style="{StaticResource MetaTextStyle}" Text="/"/>
+                                                    <TextBlock Style="{StaticResource MetaTextStyle}" Text="{Binding StepCountText}"/>
+                                                </StackPanel>
+                                            </StackPanel>
+
+                                            <StackPanel Grid.Column="2"
+                                                        Margin="14,0,0,0"
+                                                        VerticalAlignment="Center"
+                                                        Orientation="Horizontal">
+                                                <Button Margin="0,0,8,0"
+                                                        Command="{Binding DataContext.OpenScriptEditorCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                        CommandParameter="{Binding}"
+                                                        ToolTip="안내문 작성"
+                                                        Style="{StaticResource ProfileEditButtonStyle}">
+                                                    <Path Data="{StaticResource IconEdit}" Style="{StaticResource IconPathStyle}"/>
+                                                </Button>
+                                                <Button Margin="0,0,8,0"
+                                                        Command="{Binding DataContext.OpenGuideCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                        CommandParameter="{Binding}"
+                                                        ToolTip="안내 재생"
+                                                        Style="{StaticResource ProfilePlayButtonStyle}">
+                                                    <Path Data="{StaticResource IconPlay}" Style="{StaticResource FilledIconPathStyle}"/>
+                                                </Button>
+                                                <Button Command="{Binding DataContext.DeleteProfileCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                        CommandParameter="{Binding}"
+                                                        ToolTip="프로필 삭제"
+                                                        Style="{StaticResource ProfileDeleteButtonStyle}">
+                                                    <Path Data="{StaticResource IconTrash}" Style="{StaticResource IconPathStyle}"/>
+                                                </Button>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <Grid Margin="30" Visibility="{Binding ProfileSetupVisibility}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <StackPanel Grid.Row="0"
+                        Margin="0,0,0,22"
+                        HorizontalAlignment="Center">
+                <TextBlock HorizontalAlignment="Center"
+                           Style="{StaticResource ScreenTitleStyle}"
+                           Text="프로필 추가"
+                           TextAlignment="Center"/>
+                <TextBlock Margin="1,6,0,0"
+                           HorizontalAlignment="Center"
+                           Style="{StaticResource MetaTextStyle}"
+                           Text="이름, 언어, 목소리를 먼저 정한 뒤 안내문을 작성합니다"
+                           TextAlignment="Center"/>
+            </StackPanel>
+
+            <Border Grid.Row="1"
+                    Height="460"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Style="{StaticResource ProfileHomePanelStyle}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="24"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="18"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="18"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <DockPanel Grid.Row="0" LastChildFill="True">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource PanelTitleStyle}" Text="기본 설정"/>
+                            <TextBlock Margin="0,5,0,0"
+                                       Style="{StaticResource MetaTextStyle}"
+                                       Text="프로필은 나중에 언제든 다시 수정할 수 있습니다"/>
+                        </StackPanel>
+                    </DockPanel>
+
+                    <StackPanel Grid.Row="2">
+                        <TextBlock Style="{StaticResource FieldLabelStyle}" Text="프로필 이름"/>
+                        <hc:TextBox Style="{StaticResource InputTextBoxStyle}"
+                                    Text="{Binding ProfileName, UpdateSourceTrigger=PropertyChanged}"
+                                    hc:InfoElement.Placeholder="예: 일본어 안전 안내"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="4">
+                        <TextBlock Style="{StaticResource FieldLabelStyle}" Text="대상 언어"/>
+                        <hc:ComboBox Style="{StaticResource InputComboBoxStyle}"
+                                     ItemsSource="{Binding LanguageOptions}"
+                                     SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}"
+                                     DisplayMemberPath="DisplayName"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="6">
+                        <TextBlock Style="{StaticResource FieldLabelStyle}" Text="기본 목소리"/>
+                        <hc:ComboBox Style="{StaticResource InputComboBoxStyle}"
+                                     ItemsSource="{Binding VoiceOptions}"
+                                     SelectedItem="{Binding SelectedVoice, Mode=TwoWay}"
+                                     DisplayMemberPath="DisplayName"/>
+                    </StackPanel>
+
+                    <Grid Grid.Row="8">
+                        <Button HorizontalAlignment="Left"
+                                Command="{Binding PreviewSelectedVoiceCommand}"
+                                Style="{StaticResource SecondaryButtonStyle}">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Margin="0,0,8,0"
+                                      Data="{StaticResource IconVolume}"
+                                      Style="{StaticResource IconPathStyle}"/>
+                                <TextBlock VerticalAlignment="Center" Text="샘플 듣기"/>
+                            </StackPanel>
+                        </Button>
+
+                        <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                            <Button Margin="0,0,8,0"
+                                    Command="{Binding CancelProfileSetupCommand}"
+                                    Style="{StaticResource SecondaryButtonStyle}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Margin="0,0,8,0"
+                                          Data="{StaticResource IconClose}"
+                                          Style="{StaticResource IconPathStyle}"/>
+                                    <TextBlock VerticalAlignment="Center" Text="취소"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Command="{Binding SaveInitialProfileCommand}"
+                                    Style="{StaticResource ActionButtonStyle}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Margin="0,0,8,0"
+                                          Data="{StaticResource IconSave}"
+                                          Style="{StaticResource IconPathStyle}"/>
+                                    <TextBlock VerticalAlignment="Center" Text="저장"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <Grid Margin="30" Visibility="{Binding ScriptEditorVisibility}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" Margin="0,0,0,22">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Style="{StaticResource ScreenTitleStyle}" Text="{Binding ProfileName}"/>
+                    <TextBlock Margin="2,6,0,0" Style="{StaticResource MetaTextStyle}" Text="안내문 작성"/>
+                </StackPanel>
+            </Grid>
+
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="330"/>
+                    <ColumnDefinition Width="18"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource PanelBorderStyle}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="12"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <DockPanel Grid.Row="0">
+                            <TextBlock DockPanel.Dock="Left" Style="{StaticResource PanelTitleStyle}" Text="순서"/>
+                            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                                <Button Margin="0,0,6,0"
+                                        Command="{Binding AddStepCommand}"
+                                        ToolTip="새 순서"
+                                        Style="{StaticResource ProfileEditButtonStyle}">
+                                    <Path Data="{StaticResource IconPlus}" Style="{StaticResource IconPathStyle}"/>
+                                </Button>
+                                <Button Margin="0,0,6,0"
+                                        Command="{Binding MoveStepUpCommand}"
+                                        ToolTip="위로 이동"
+                                        Style="{StaticResource IconOnlyButtonStyle}">
+                                    <Path Data="{StaticResource IconArrowUp}" Style="{StaticResource IconPathStyle}"/>
+                                </Button>
+                                <Button Command="{Binding MoveStepDownCommand}"
+                                        ToolTip="아래로 이동"
+                                        Style="{StaticResource IconOnlyButtonStyle}">
+                                    <Path Data="{StaticResource IconArrowDown}" Style="{StaticResource IconPathStyle}"/>
+                                </Button>
+                            </StackPanel>
+                        </DockPanel>
+
+                        <ListBox Grid.Row="2"
+                                 ItemContainerStyle="{StaticResource StepListBoxItemStyle}"
+                                 ItemsSource="{Binding Steps}"
+                                 SelectedItem="{Binding SelectedStep, Mode=TwoWay}"
+                                 Style="{StaticResource StepListBoxStyle}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Padding="12"
+                                            Background="{Binding Background, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"
+                                            BorderBrush="{DynamicResource SurfaceBorderBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="8">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="42"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0"
+                                                       Foreground="{DynamicResource ButtonBackgroundBrush}"
+                                                       FontWeight="SemiBold"
+                                                       Text="{Binding SortOrder, StringFormat={}{0:00}}"/>
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Foreground="{DynamicResource TextPrimaryBrush}"
+                                                           Text="{Binding Title}"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Margin="0,5,0,0"
+                                                           Style="{StaticResource MetaTextStyle}"
+                                                           Text="{Binding AudioStatusText}"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource PanelBorderStyle}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="10"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="12"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="14"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Grid.Row="0">
+                            <TextBlock Style="{StaticResource FieldLabelStyle}" Text="제목"/>
+                            <hc:TextBox Style="{StaticResource InputTextBoxStyle}"
+                                        Text="{Binding StepTitle, UpdateSourceTrigger=PropertyChanged}"
+                                        hc:InfoElement.Placeholder="예: 1단계 입장 안내"/>
+                        </StackPanel>
+
+                        <CheckBox Grid.Row="2"
+                                  Content="재생이 끝나면 다음 순서도 이어서 재생"
+                                  IsChecked="{Binding StepAutoPlayNext, Mode=TwoWay}"
+                                  ToolTip="연속으로 안내해야 하는 순서에만 켜두세요."/>
+
+                        <hc:TextBox Grid.Row="4"
+                                    Style="{StaticResource ScriptTextBoxStyle}"
+                                    Text="{Binding StepScript, UpdateSourceTrigger=PropertyChanged}"/>
+
+                        <Grid Grid.Row="6">
+                            <Button Width="40"
+                                    HorizontalAlignment="Left"
+                                    Command="{Binding DeleteStepCommand}"
+                                    ToolTip="현재 순서 삭제"
+                                    Style="{StaticResource ProfileDeleteButtonStyle}">
+                                <Path Data="{StaticResource IconTrash}" Style="{StaticResource IconPathStyle}"/>
+                            </Button>
+
+                            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                                <Button Margin="0,0,8,0"
+                                        Command="{Binding OpenSpellerCommand}"
+                                        ToolTip="맞춤법 검사"
+                                        Style="{StaticResource IconOnlyButtonStyle}">
+                                    <Path Data="{StaticResource IconCheckText}" Style="{StaticResource IconPathStyle}"/>
+                                </Button>
+                                <Button Margin="0,0,8,0"
+                                        Command="{Binding OpenPapagoCommand}"
+                                        ToolTip="파파고 번역"
+                                        Style="{StaticResource IconOnlyButtonStyle}">
+                                    <StackPanel HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                Orientation="Horizontal">
+                                        <TextBlock Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                   FontFamily="Malgun Gothic"
+                                                   FontSize="14"
+                                                   FontWeight="Bold"
+                                                   Text="가"/>
+                                        <Path Width="9"
+                                              Height="9"
+                                              Margin="1,1"
+                                              Data="{StaticResource IconChevronRight}"
+                                              Style="{StaticResource IconPathStyle}"/>
+                                        <TextBlock Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                   FontSize="15"
+                                                   FontWeight="Bold"
+                                                   Text="A"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Margin="0,0,8,0"
+                                        Command="{Binding PasteScriptFromClipboardCommand}"
+                                        ToolTip="클립보드에서 붙여넣기"
+                                        Style="{StaticResource IconOnlyButtonStyle}">
+                                    <Path Data="{StaticResource IconClipboard}" Style="{StaticResource IconPathStyle}"/>
+                                </Button>
+                                <Button Margin="0,0,8,0"
+                                        Command="{Binding PreviewEditingStepCommand}"
+                                        ToolTip="미리듣기"
+                                        Style="{StaticResource ProfilePlayButtonStyle}">
+                                    <Path Data="{StaticResource IconVolume}" Style="{StaticResource IconPathStyle}"/>
+                                </Button>
+                                <Button Command="{Binding SaveStepCommand}"
+                                        ToolTip="저장"
+                                        Style="{StaticResource ProfileEditButtonStyle}">
+                                    <Path Data="{StaticResource IconSave}" Style="{StaticResource IconPathStyle}"/>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <Grid Margin="30" Visibility="{Binding GuideVisibility}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="16"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" Margin="0,0,0,18">
+                <StackPanel HorizontalAlignment="Left">
+                    <TextBlock Style="{StaticResource ScreenTitleStyle}" Text="안내 재생"/>
+                    <TextBlock Margin="2,6,0,0"
+                               Style="{StaticResource MetaTextStyle}"
+                               Text="{Binding StepCounterText}"/>
+                </StackPanel>
+            </Grid>
+
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="260"/>
+                    <ColumnDefinition Width="18"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource SoftPanelBorderStyle}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="12"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0"
+                                   Style="{StaticResource PanelTitleStyle}"
+                                   Text="재생 목록"/>
+
+                        <ListBox Grid.Row="2"
+                                 ItemContainerStyle="{StaticResource StepListBoxItemStyle}"
+                                 ItemsSource="{Binding Steps}"
+                                 SelectedItem="{Binding SelectedStep, Mode=TwoWay}"
+                                 Style="{StaticResource StepListBoxStyle}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Padding="12"
+                                            Background="{Binding Background, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"
+                                            BorderBrush="{DynamicResource SurfaceBorderBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="8">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="36"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0"
+                                                       Foreground="{DynamicResource ButtonBackgroundBrush}"
+                                                       FontWeight="SemiBold"
+                                                       Text="{Binding SortOrder, StringFormat={}{0:00}}"/>
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Foreground="{DynamicResource TextPrimaryBrush}"
+                                                           Text="{Binding Title}"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Margin="0,5,0,0"
+                                                           Style="{StaticResource MetaTextStyle}"
+                                                           Text="{Binding AudioStatusText}"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource PanelBorderStyle}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="10"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="16"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   FontSize="30"
+                                   FontWeight="SemiBold"
+                                   Text="{Binding CurrentStepTitle}"
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap"/>
+
+                        <TextBlock Grid.Row="2"
+                                   HorizontalAlignment="Center"
+                                   Style="{StaticResource MetaTextStyle}"
+                                   Text="{Binding CurrentStepAudioStatusText}"/>
+
+                        <ScrollViewer Grid.Row="4"
+                                      VerticalScrollBarVisibility="Auto">
+                            <TextBlock Padding="22"
+                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                       FontSize="26"
+                                       LineHeight="42"
+                                       Text="{Binding CurrentStepText}"
+                                       TextAlignment="Center"
+                                       TextWrapping="Wrap"/>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <Border Grid.Row="3"
+                    Padding="20,14"
+                    Background="{DynamicResource PlayerBackgroundBrush}"
+                    BorderBrush="{DynamicResource PlayerSurfaceBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="12"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="58"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="58"/>
+                        </Grid.ColumnDefinitions>
+
+                                <TextBlock Grid.Column="0"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource PlayerTextBrush}"
+                                           FontWeight="SemiBold"
+                                           Text="{Binding AudioPositionText}"/>
+
+                        <hc:PreviewSlider Grid.Column="1"
+                                          Margin="12,0"
+                                          Height="22"
+                                          Minimum="0"
+                                          Maximum="100"
+                                          PreviewContent="{Binding AudioPositionText}"
+                                          Value="{Binding AudioProgressValue}"
+                                          IsHitTestVisible="False"/>
+
+                                <TextBlock Grid.Column="2"
+                                           HorizontalAlignment="Right"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource PlayerTextBrush}"
+                                           FontWeight="SemiBold"
+                                           Text="{Binding AudioDurationText}"/>
+                    </Grid>
+
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="220"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="220"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Column="0"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource PlayerMutedBrush}"
+                                   FontSize="12"
+                                   Text="{Binding StatusText}"
+                                   TextTrimming="CharacterEllipsis"/>
+
+                        <StackPanel Grid.Column="1"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Orientation="Horizontal">
+                            <Button Margin="0,0,16,0"
+                                    Command="{Binding PreviousStepCommand}"
+                                    ToolTip="이전"
+                                    Style="{StaticResource PlayerIconButtonStyle}">
+                                <Path Width="22" Height="22" Data="{StaticResource IconChevronLeft}" Style="{StaticResource IconPathStyle}"/>
+                            </Button>
+                            <Button Margin="0,0,16,0"
+                                    Command="{Binding PlayGeneratedAudioCommand}"
+                                    ToolTip="재생"
+                                    Visibility="{Binding PlaybackPlayVisibility}"
+                                    Style="{StaticResource PlayerPrimaryButtonStyle}">
+                                <Path Width="24" Height="24" Data="{StaticResource IconPlay}" Style="{StaticResource FilledIconPathStyle}"/>
+                            </Button>
+                            <Button Margin="0,0,16,0"
+                                    Command="{Binding PauseGeneratedAudioCommand}"
+                                    ToolTip="일시정지"
+                                    Visibility="{Binding PlaybackPauseVisibility}"
+                                    Style="{StaticResource PlayerPrimaryButtonStyle}">
+                                <Path Width="24" Height="24" Data="{StaticResource IconPause}" Style="{StaticResource FilledIconPathStyle}"/>
+                            </Button>
+                            <Button Margin="0,0,16,0"
+                                    Command="{Binding ResumeGeneratedAudioCommand}"
+                                    ToolTip="재개"
+                                    Visibility="{Binding PlaybackResumeVisibility}"
+                                    Style="{StaticResource PlayerPrimaryButtonStyle}">
+                                <Path Width="24" Height="24" Data="{StaticResource IconResume}" Style="{StaticResource FilledIconPathStyle}"/>
+                            </Button>
+                            <Button Margin="0,0,16,0"
+                                    Command="{Binding StopGeneratedAudioCommand}"
+                                    ToolTip="정지"
+                                    Style="{StaticResource PlayerStopButtonStyle}">
+                                <Path Data="{StaticResource IconStop}" Style="{StaticResource FilledIconPathStyle}"/>
+                            </Button>
+                            <Button Command="{Binding NextStepCommand}"
+                                    ToolTip="{Binding NextStepButtonText}"
+                                    Style="{StaticResource PlayerIconButtonStyle}">
+                                <Path Width="22" Height="22" Data="{StaticResource IconChevronRight}" Style="{StaticResource IconPathStyle}"/>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</hc:BlurWindow>

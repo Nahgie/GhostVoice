@@ -1,0 +1,30 @@
+# Build output
+bin/
+obj/
+publish/
+
+# Visual Studio / Rider / VS Code local state
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Runtime data generated beside the executable
+DATA/
+Log/
+
+# Local test scratch directories
+.runtime-check/
+.runtime-test/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.cache
+
+# OS files
+Thumbs.db
+Desktop.ini
