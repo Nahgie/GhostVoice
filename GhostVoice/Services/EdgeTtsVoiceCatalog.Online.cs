@@ -11,11 +11,11 @@ public static partial class EdgeTtsVoiceCatalog
         var voiceList = await Voices.ListVoicesAsync().WaitAsync(TimeSpan.FromSeconds(15), cancellationToken);
         LogUtils.Info($"Online voice list loaded. VoiceCount={voiceList.Count}");
 
-        return SortLanguages(BuildLanguageOptions(
+        return [.. BuildLanguageOptions(
             BuildOnlineVoiceOptions(
                 voiceList,
                 voice => voice.ShortName,
-                voice => voice.Locale)));
+                voice => voice.Locale))];
     }
 
     private static IEnumerable<OnlineVoiceOption> BuildOnlineVoiceOptions<TVoice>(
@@ -25,11 +25,11 @@ public static partial class EdgeTtsVoiceCatalog
         voiceList
             .Select(voice =>
             {
-                string shortName = shortNameSelector(voice);
+                string shortName = NormalizeVoiceName(shortNameSelector(voice));
+                string locale = NormalizeLanguageCode(localeSelector(voice));
                 return new OnlineVoiceOption(
                     shortName,
-                    localeSelector(voice),
-                    BuildVoiceDisplayName(shortName));
+                    locale);
             })
             .Where(voice => !string.IsNullOrWhiteSpace(voice.Locale) &&
                             !string.IsNullOrWhiteSpace(voice.ShortName));
@@ -44,8 +44,8 @@ public static partial class EdgeTtsVoiceCatalog
             group.Key,
             BuildLanguageDisplayName(group.Key),
             [.. group
-                .OrderBy(voice => voice.DisplayName, StringComparer.CurrentCultureIgnoreCase)
-                .Select(voice => new TtsVoiceOption(voice.ShortName, voice.DisplayName))]);
+                .OrderBy(voice => voice.ShortName, StringComparer.OrdinalIgnoreCase)
+                .Select(voice => CreateVoiceOption(voice.ShortName))]);
 
     private static void SetLanguages(IReadOnlyList<TtsLanguageOption> nextLanguages)
     {
