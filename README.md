@@ -46,7 +46,7 @@ dotnet publish .\GhostVoice\GhostVoice.csproj -p:PublishProfile=win-x64-self-con
 결과 파일:
 
 ```text
-GhostVoice\bin\Release\net10.0-windows\win-x64\publish\single-file\GhostVoice.exe
+GhostVoice\publish\single-file\GhostVoice.exe
 ```
 
 ## 라이선스

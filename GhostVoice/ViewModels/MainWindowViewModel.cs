@@ -22,6 +22,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private bool isRefreshingLanguageOptions;
     private CancellationTokenSource? ttsCancellationTokenSource;
     private CancellationTokenSource? voiceCatalogRefreshCancellationTokenSource;
+    private string stepEditingText = string.Empty;
 
     public MainWindowViewModel()
     {
@@ -47,12 +48,18 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [ObservableProperty] private string profileName = string.Empty;
     [ObservableProperty] private string stepTitle = string.Empty;
     [ObservableProperty] private string stepScript = string.Empty;
+    [ObservableProperty] private string stepOriginalScript = string.Empty;
+    [ObservableProperty] private bool isEditingOriginalScript;
     [ObservableProperty] private bool stepAutoPlayNext;
     [ObservableProperty] private string statusText = "준비됨";
     [ObservableProperty] private bool isTtsReady;
     [ObservableProperty] private bool isPresentationActive;
     [ObservableProperty] private string currentStepTitle = "선택된 순서 없음";
     [ObservableProperty] private string currentStepText = string.Empty;
+    [ObservableProperty] private string currentStepPlaybackText = string.Empty;
+    [ObservableProperty] private string currentStepTextKind = "안내문";
+    [ObservableProperty] private bool isGuideOriginalVisible;
+    [ObservableProperty] private bool hasCurrentStepOriginalScript;
     [ObservableProperty] private string stepCounterText = "0 / 0";
     [ObservableProperty] private string audioPositionText = "0:00";
     [ObservableProperty] private string audioDurationText = "0:00";
@@ -71,5 +78,22 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [ObservableProperty] private Visibility emptyProfileVisibility = Visibility.Visible;
     [ObservableProperty] private bool isDarkMode;
     [ObservableProperty] private string currentStepAudioStatusText = "음성 확인 필요";
+    [ObservableProperty] private string editorScriptLabel = "안내문";
+    [ObservableProperty] private string editorScriptModeText = "안내문 작성";
+    [ObservableProperty] private string editorScriptPlaceholder = "실제로 재생할 안내문을 입력하세요";
 
+    public string StepEditingText
+    {
+        get => stepEditingText;
+        set
+        {
+            if (!SetProperty(ref stepEditingText, value))
+                return;
+
+            if (IsEditingOriginalScript)
+                StepOriginalScript = value;
+            else
+                StepScript = value;
+        }
+    }
 }

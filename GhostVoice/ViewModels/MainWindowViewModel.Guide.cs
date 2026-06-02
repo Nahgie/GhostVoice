@@ -143,7 +143,7 @@ public sealed partial class MainWindowViewModel
 
         VoiceScriptStep step = presentationSteps[presentationIndex];
         CurrentStepTitle = step.Title;
-        CurrentStepText = step.ScriptText;
+        RefreshCurrentStepDisplayText();
         StepCounterText = $"{presentationIndex + 1} / {presentationSteps.Count}";
         NextStepButtonText = presentationIndex >= presentationSteps.Count - 1 ? "종료" : "다음";
         SelectedStep = Steps.FirstOrDefault(item => item.Id == step.Id);
@@ -208,6 +208,10 @@ public sealed partial class MainWindowViewModel
         ResetPlaybackTime();
         CurrentStepTitle = "선택된 순서 없음";
         CurrentStepText = string.Empty;
+        CurrentStepPlaybackText = string.Empty;
+        CurrentStepTextKind = "안내문";
+        IsGuideOriginalVisible = false;
+        HasCurrentStepOriginalScript = false;
         StepCounterText = "0 / 0";
         NextStepButtonText = "다음";
         StatusText = statusText;

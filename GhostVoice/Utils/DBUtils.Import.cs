@@ -65,6 +65,8 @@ public static partial class DBUtils
 
     private static VoiceScriptStep PrepareStepForInsert(VoiceScriptStep step)
     {
+        step.OriginalScriptText ??= string.Empty;
+
         if (step.CreatedAt == default)
             step.CreatedAt = DateTime.Now;
         if (step.UpdatedAt == default)

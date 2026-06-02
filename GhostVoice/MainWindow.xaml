@@ -484,14 +484,34 @@
                                         hc:InfoElement.Placeholder="예: 1단계 입장 안내"/>
                         </StackPanel>
 
-                        <CheckBox Grid.Row="2"
-                                  Content="재생이 끝나면 다음 순서도 이어서 재생"
-                                  IsChecked="{Binding StepAutoPlayNext, Mode=TwoWay}"
-                                  ToolTip="연속으로 안내해야 하는 순서에만 켜두세요."/>
+                        <Grid Grid.Row="2">
+                            <CheckBox Content="재생이 끝나면 다음 순서도 이어서 재생"
+                                      IsChecked="{Binding StepAutoPlayNext, Mode=TwoWay}"
+                                      ToolTip="연속으로 안내해야 하는 순서에만 켜두세요."/>
 
-                        <hc:TextBox Grid.Row="4"
-                                    Style="{StaticResource ScriptTextBoxStyle}"
-                                    Text="{Binding StepScript, UpdateSourceTrigger=PropertyChanged}"/>
+                            <ToggleButton HorizontalAlignment="Right"
+                                          Content="{Binding EditorScriptModeText}"
+                                          IsChecked="{Binding IsEditingOriginalScript, Mode=TwoWay}"
+                                          Style="{StaticResource PillToggleButtonStyle}"
+                                          ToolTip="안내문과 원문 작성 모드를 전환합니다."/>
+                        </Grid>
+
+                        <Grid Grid.Row="4">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="8"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0"
+                                       Style="{StaticResource FieldLabelStyle}"
+                                       Text="{Binding EditorScriptLabel}"/>
+
+                            <hc:TextBox Grid.Row="2"
+                                        Style="{StaticResource ScriptTextBoxStyle}"
+                                        Text="{Binding StepEditingText, UpdateSourceTrigger=PropertyChanged}"
+                                        hc:InfoElement.Placeholder="{Binding EditorScriptPlaceholder}"/>
+                        </Grid>
 
                         <Grid Grid.Row="6">
                             <Button Width="40"
@@ -648,10 +668,22 @@
                                    TextAlignment="Center"
                                    TextWrapping="Wrap"/>
 
-                        <TextBlock Grid.Row="2"
-                                   HorizontalAlignment="Center"
-                                   Style="{StaticResource MetaTextStyle}"
-                                   Text="{Binding CurrentStepAudioStatusText}"/>
+                        <Grid Grid.Row="2">
+                            <TextBlock HorizontalAlignment="Left"
+                                       Style="{StaticResource MetaTextStyle}"
+                                       Text="{Binding CurrentStepAudioStatusText}"/>
+
+                            <TextBlock HorizontalAlignment="Center"
+                                       Style="{StaticResource MetaTextStyle}"
+                                       Text="{Binding CurrentStepTextKind, StringFormat=표시: {0}}"/>
+
+                            <ToggleButton HorizontalAlignment="Right"
+                                          Content="원문 보기"
+                                          IsChecked="{Binding IsGuideOriginalVisible, Mode=TwoWay}"
+                                          IsEnabled="{Binding HasCurrentStepOriginalScript}"
+                                          Style="{StaticResource PillToggleButtonStyle}"
+                                          ToolTip="현재 안내의 원문을 봅니다."/>
+                        </Grid>
 
                         <ScrollViewer Grid.Row="4"
                                       VerticalScrollBarVisibility="Auto">

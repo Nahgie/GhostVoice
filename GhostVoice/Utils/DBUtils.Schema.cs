@@ -6,7 +6,7 @@ namespace GhostVoice.Utils;
 
 public static partial class DBUtils
 {
-    private const int CurrentSchemaVersion = 4;
+    private const int CurrentSchemaVersion = 5;
     private const string GetSchemaVersionSql = "PRAGMA user_version;";
     private static readonly string SetSchemaVersionSql = $"PRAGMA user_version = {CurrentSchemaVersion};";
     private const string EnableIncrementalVacuumSql = "PRAGMA auto_vacuum=INCREMENTAL;";
@@ -14,6 +14,10 @@ public static partial class DBUtils
         "SELECT COUNT(*) FROM pragma_table_info('Steps') WHERE name = 'AutoPlayNext';";
     private const string AddStepAutoPlayNextColumnSql =
         "ALTER TABLE Steps ADD COLUMN AutoPlayNext INTEGER NOT NULL DEFAULT 0;";
+    private const string HasStepOriginalScriptTextColumnSql =
+        "SELECT COUNT(*) FROM pragma_table_info('Steps') WHERE name = 'OriginalScriptText';";
+    private const string AddStepOriginalScriptTextColumnSql =
+        "ALTER TABLE Steps ADD COLUMN OriginalScriptText TEXT NOT NULL DEFAULT '';";
     private static readonly string[] SQLiteOptimizationSqls =
     [
         EnableIncrementalVacuumSql,
@@ -58,6 +62,9 @@ public static partial class DBUtils
             if (version < 4)
                 EnsureStepAutoPlayNextColumn(db);
 
+            if (version < 5)
+                EnsureStepOriginalScriptTextColumn(db);
+
             db.Execute(SetSchemaVersionSql);
             LogUtils.Info($"Database schema migrated. PreviousVersion={version}, CurrentVersion={CurrentSchemaVersion}");
         }
@@ -96,5 +103,18 @@ public static partial class DBUtils
 
         db.Execute(AddStepAutoPlayNextColumnSql);
         LogUtils.Info("Step auto play column added.");
+    }
+
+    private static void EnsureStepOriginalScriptTextColumn(DataConnection db)
+    {
+        int columnCount = db.Execute<int>(HasStepOriginalScriptTextColumnSql);
+        if (columnCount > 0)
+        {
+            LogUtils.Info("Step original script column already exists.");
+            return;
+        }
+
+        db.Execute(AddStepOriginalScriptTextColumnSql);
+        LogUtils.Info("Step original script column added.");
     }
 }

@@ -33,15 +33,11 @@ public sealed partial class MainWindowViewModel
         LogUtils.UserAction($"Step selected. Id={value?.Id}, Title={LogUtils.TrimForLog(value?.Title)}");
         if (value?.Id == DraftStepId)
         {
-            StepTitle = string.Empty;
-            StepScript = string.Empty;
-            StepAutoPlayNext = false;
+            ClearStepTextFields();
             return;
         }
 
-        StepTitle = value?.Title ?? string.Empty;
-        StepScript = value?.ScriptText ?? string.Empty;
-        StepAutoPlayNext = value?.AutoPlayNext ?? false;
+        LoadStepTextFields(value);
         CurrentStepAudioStatusText = value?.AudioStatusText ?? "음성 확인 필요";
 
         if (!IsPresentationActive || value is null)

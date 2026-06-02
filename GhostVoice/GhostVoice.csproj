@@ -6,6 +6,10 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <Version>1.0.1</Version>
+    <AssemblyVersion>1.0.1.0</AssemblyVersion>
+    <FileVersion>1.0.1.0</FileVersion>
+    <InformationalVersion>1.0.1</InformationalVersion>
     <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
     <SatelliteResourceLanguages>ko-KR</SatelliteResourceLanguages>
   </PropertyGroup>
@@ -25,6 +29,9 @@
     <DebugType>none</DebugType>
     <DebugSymbols>false</DebugSymbols>
     <CopyOutputSymbolsToPublishDirectory>false</CopyOutputSymbolsToPublishDirectory>
+    <PublishDir>$(MSBuildProjectDirectory)\publish\single-file\</PublishDir>
+    <PublishUrl>$(MSBuildProjectDirectory)\publish\single-file\</PublishUrl>
+    <DeleteExistingFiles>true</DeleteExistingFiles>
   </PropertyGroup>
 
   <ItemGroup>

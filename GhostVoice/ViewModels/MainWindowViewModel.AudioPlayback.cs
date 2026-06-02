@@ -10,8 +10,8 @@ public sealed partial class MainWindowViewModel
         string languageCode = SelectedProfile?.Profile.LanguageCode ?? CurrentSelectedLanguage.Code;
         string voiceName = SelectedProfile?.Profile.VoiceName ?? CurrentSelectedVoice.Name;
         LogUtils.Info(
-            $"Speak current text requested. Language={languageCode}, Voice={voiceName}, TextLength={CurrentStepText.Length}");
-        return GenerateAndPlayEdgeTtsAsync(CurrentStepText, languageCode, voiceName, workingStatusText, completedStatusText);
+            $"Speak current text requested. Language={languageCode}, Voice={voiceName}, TextLength={CurrentStepPlaybackText.Length}");
+        return GenerateAndPlayEdgeTtsAsync(CurrentStepPlaybackText, languageCode, voiceName, workingStatusText, completedStatusText);
     }
 
     private async Task GenerateAndPlayEdgeTtsAsync(

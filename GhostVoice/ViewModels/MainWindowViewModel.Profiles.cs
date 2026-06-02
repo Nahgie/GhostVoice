@@ -20,6 +20,8 @@ public sealed partial class MainWindowViewModel
         Steps.Clear();
         StepTitle = string.Empty;
         StepScript = string.Empty;
+        StepOriginalScript = string.Empty;
+        SetStepEditingText(string.Empty);
         ShowProfileSetup();
         StatusText = "새 프로필에 필요한 정보를 입력하세요.";
     }

@@ -13,10 +13,10 @@ public sealed partial class MainWindowViewModel
     [RelayCommand]
     private void OpenSpeller()
     {
-        LogUtils.UserAction($"Speller open requested. StepId={SelectedStep?.Id}, TextLength={StepScript.Length}");
+        LogUtils.UserAction($"Speller open requested. StepId={SelectedStep?.Id}, TextLength={StepEditingText.Length}");
         CopyScriptAndOpenUrl(
             SpellerUrl,
-            "맞춤법 검사기에 붙여넣을 안내문을 복사했습니다.",
+            "맞춤법 검사기에 붙여넣을 문장을 복사했습니다.",
             "맞춤법 검사기를 열었습니다.",
             "맞춤법 검사기 열기 실패");
     }
@@ -24,10 +24,10 @@ public sealed partial class MainWindowViewModel
     [RelayCommand]
     private void OpenPapago()
     {
-        LogUtils.UserAction($"Papago open requested. StepId={SelectedStep?.Id}, TextLength={StepScript.Length}");
+        LogUtils.UserAction($"Papago open requested. StepId={SelectedStep?.Id}, TextLength={StepEditingText.Length}");
         CopyScriptAndOpenUrl(
             PapagoUrl,
-            "파파고에 붙여넣을 안내문을 복사했습니다.",
+            "파파고에 붙여넣을 문장을 복사했습니다.",
             "파파고를 열었습니다.",
             "파파고 열기 실패");
     }
@@ -53,9 +53,9 @@ public sealed partial class MainWindowViewModel
                 return;
             }
 
-            StepScript = clipboardText;
-            StatusText = "클립보드의 문장을 현재 안내문에 적용했습니다.";
-            LogUtils.UserAction($"Script pasted from clipboard. Length={StepScript.Length}");
+            StepEditingText = clipboardText;
+            StatusText = $"클립보드의 문장을 현재 {EditorScriptLabel}에 적용했습니다.";
+            LogUtils.UserAction($"Script pasted from clipboard. Length={StepEditingText.Length}, Target={EditorScriptLabel}");
         }
         catch (Exception exception)
         {
@@ -77,15 +77,15 @@ public sealed partial class MainWindowViewModel
     {
         try
         {
-            bool hasScript = !string.IsNullOrWhiteSpace(StepScript);
+            bool hasScript = !string.IsNullOrWhiteSpace(StepEditingText);
             if (hasScript)
-                Clipboard.SetText(StepScript.Trim());
+                Clipboard.SetText(StepEditingText.Trim());
 
             OpenUrl(url);
             StatusText = hasScript
                 ? $"{copiedStatusText} {openedStatusText}"
                 : openedStatusText;
-            LogUtils.UserAction($"External writing helper opened. Url={url}, HasScript={hasScript}, TextLength={StepScript.Length}");
+            LogUtils.UserAction($"External writing helper opened. Url={url}, HasScript={hasScript}, TextLength={StepEditingText.Length}, Source={EditorScriptLabel}");
         }
         catch (Exception exception)
         {

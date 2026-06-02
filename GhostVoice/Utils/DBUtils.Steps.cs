@@ -14,7 +14,12 @@ public static partial class DBUtils
         return steps;
     }
 
-    public static VoiceScriptStep CreateStep(int profileId, string title, string scriptText, bool autoPlayNext)
+    public static VoiceScriptStep CreateStep(
+        int profileId,
+        string title,
+        string scriptText,
+        string originalScriptText,
+        bool autoPlayNext)
     {
         lock (WriteLock)
         {
@@ -27,6 +32,7 @@ public static partial class DBUtils
                 SortOrder = GetNextSortOrder(db, profileId),
                 Title = title.Trim(),
                 ScriptText = scriptText.Trim(),
+                OriginalScriptText = originalScriptText.Trim(),
                 AutoPlayNext = autoPlayNext,
                 CreatedAt = now,
                 UpdatedAt = now,
@@ -34,7 +40,7 @@ public static partial class DBUtils
 
             step.Id = db.InsertWithInt32Identity(step);
             LogUtils.UserAction(
-                $"Step created. Id={step.Id}, ProfileId={profileId}, SortOrder={step.SortOrder}, AutoPlayNext={step.AutoPlayNext}, Title={LogUtils.TrimForLog(step.Title)}, ScriptLength={step.ScriptText.Length}");
+                $"Step created. Id={step.Id}, ProfileId={profileId}, SortOrder={step.SortOrder}, AutoPlayNext={step.AutoPlayNext}, Title={LogUtils.TrimForLog(step.Title)}, ScriptLength={step.ScriptText.Length}, OriginalLength={step.OriginalScriptText.Length}");
             return step;
         }
     }
@@ -45,12 +51,13 @@ public static partial class DBUtils
         {
             step.Title = step.Title.Trim();
             step.ScriptText = step.ScriptText.Trim();
+            step.OriginalScriptText = step.OriginalScriptText.Trim();
             step.UpdatedAt = DateTime.Now;
 
             using DataConnection db = CreateConnection();
             db.Update(step);
             LogUtils.UserAction(
-                $"Step updated. Id={step.Id}, ProfileId={step.ProfileId}, SortOrder={step.SortOrder}, AutoPlayNext={step.AutoPlayNext}, Title={LogUtils.TrimForLog(step.Title)}, ScriptLength={step.ScriptText.Length}");
+                $"Step updated. Id={step.Id}, ProfileId={step.ProfileId}, SortOrder={step.SortOrder}, AutoPlayNext={step.AutoPlayNext}, Title={LogUtils.TrimForLog(step.Title)}, ScriptLength={step.ScriptText.Length}, OriginalLength={step.OriginalScriptText.Length}");
         }
     }
 

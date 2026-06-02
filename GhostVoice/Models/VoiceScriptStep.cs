@@ -23,6 +23,9 @@ public sealed class VoiceScriptStep : ObservableObject
     [Column, NotNull]
     public string ScriptText { get; set; } = string.Empty;
 
+    [Column, NotNull]
+    public string OriginalScriptText { get; set; } = string.Empty;
+
     [Column]
     public bool AutoPlayNext { get; set; }
 

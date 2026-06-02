@@ -27,6 +27,7 @@ public sealed partial class MainWindowViewModel
             SortOrder = Steps.Count + 1,
             Title = "새 순서",
             ScriptText = string.Empty,
+            OriginalScriptText = string.Empty,
             AutoPlayNext = false,
             CreatedAt = DateTime.Now,
             UpdatedAt = DateTime.Now,
@@ -43,7 +44,7 @@ public sealed partial class MainWindowViewModel
     private async Task SaveStep()
     {
         LogUtils.UserAction(
-            $"Step save requested. ProfileId={SelectedProfile?.Id}, StepId={SelectedStep?.Id}, AutoPlayNext={StepAutoPlayNext}, Title={LogUtils.TrimForLog(StepTitle)}, ScriptLength={StepScript.Length}");
+            $"Step save requested. ProfileId={SelectedProfile?.Id}, StepId={SelectedStep?.Id}, AutoPlayNext={StepAutoPlayNext}, Title={LogUtils.TrimForLog(StepTitle)}, ScriptLength={StepScript.Length}, OriginalLength={StepOriginalScript.Length}");
         if (SelectedProfile is null || !ValidateStepInput())
             return;
 
@@ -51,7 +52,12 @@ public sealed partial class MainWindowViewModel
 
         if (SelectedStep is null || SelectedStep.Id == DraftStepId)
         {
-            VoiceScriptStep createdStep = DBUtils.CreateStep(SelectedProfile.Id, StepTitle, StepScript, StepAutoPlayNext);
+            VoiceScriptStep createdStep = DBUtils.CreateStep(
+                SelectedProfile.Id,
+                StepTitle,
+                StepScript,
+                StepOriginalScript,
+                StepAutoPlayNext);
             ReloadProfiles(SelectedProfile.Id);
             ReloadSteps(createdStep.Id);
             await PrepareSavedStepAudioAsync(profile, createdStep, "새 순서를 저장했고 음성도 준비했습니다.");
@@ -61,6 +67,7 @@ public sealed partial class MainWindowViewModel
 
         SelectedStep.Title = StepTitle;
         SelectedStep.ScriptText = StepScript;
+        SelectedStep.OriginalScriptText = StepOriginalScript;
         SelectedStep.AutoPlayNext = StepAutoPlayNext;
         DBUtils.UpdateStep(SelectedStep);
         VoiceScriptStep savedStep = SelectedStep;
@@ -79,9 +86,7 @@ public sealed partial class MainWindowViewModel
         if (SelectedStep.Id == DraftStepId)
         {
             RemoveDraftStep();
-            StepTitle = string.Empty;
-            StepScript = string.Empty;
-            StepAutoPlayNext = false;
+            ClearStepTextFields();
             StatusText = "새 순서 작성을 취소했습니다.";
             LogUtils.UserAction("Draft step canceled.");
             return;
